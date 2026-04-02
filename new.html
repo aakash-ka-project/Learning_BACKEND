@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Interview Prep</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg2: #161b22;
+            --bg3: #1c2333;
+            --bg4: #21262d;
+            --border: #30363d;
+            --border2: #3d444d;
+            --accent: #00d4aa;
+            --accent2: #00b896;
+            --accent-dim: rgba(0,212,170,0.1);
+            --accent-dim2: rgba(0,212,170,0.18);
+            --text: #e6edf3;
+            --text2: #8b949e;
+            --text3: #6e7681;
+            --go-blue: #00add8;
+            --go-blue-dim: rgba(0,173,216,0.12);
+            --tag-bg: #1f2937;
+            --danger: #f85149;
+            --warn: #e3b341;
+            --code-bg: #161b22;
+            --font: 'Sora', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+        header { background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+        .header-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); text-decoration: none; }
+        .logo-gopher { width: 32px; height: 32px; background: var(--go-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; font-weight: 700; font-family: var(--mono); }
+        .logo span { color: var(--accent); }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .stats-pill { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 4px 14px; font-size: 13px; color: var(--text2); font-family: var(--mono); }
+        .stats-pill b { color: var(--accent); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+        .layout { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+        .sidebar { position: sticky; top: 96px; }
+        .sidebar-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .sidebar-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; }
+        .search-wrap { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+        .search-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 14px; padding: 8px 12px 8px 34px; outline: none; transition: border-color 0.2s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e7681' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 10px center; }
+        .search-input:focus { border-color: var(--accent); }
+        .search-input::placeholder { color: var(--text3); }
+        .category-list { padding: 8px 0; }
+        .cat-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px; cursor: pointer; font-size: 14px; color: var(--text2); transition: all 0.15s; border-left: 3px solid transparent; }
+        .cat-item:hover { background: var(--bg3); color: var(--text); }
+        .cat-item.active { background: var(--accent-dim); color: var(--accent); border-left-color: var(--accent); }
+        .cat-item .cat-count { background: var(--bg4); border-radius: 10px; padding: 1px 8px; font-size: 11px; font-family: var(--mono); color: var(--text3); }
+        .cat-item.active .cat-count { background: var(--accent-dim2); color: var(--accent); }
+        .add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); margin: 16px; padding: 10px; background: var(--accent); color: #0d1117; border: none; border-radius: var(--radius-sm); font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .add-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+        .add-btn svg { width: 16px; height: 16px; }
+        .qa-list { display: flex; flex-direction: column; gap: 16px; }
+        .qa-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s; }
+        .qa-card:hover { border-color: var(--border2); }
+        .qa-card.open { border-color: var(--accent); }
+        .qa-header { padding: 20px 24px; cursor: pointer; display: flex; align-items: flex-start; gap: 16px; }
+        .qa-num { flex-shrink: 0; width: 28px; height: 28px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; color: var(--text3); margin-top: 2px; }
+        .qa-card.open .qa-num { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+        .qa-header-content { flex: 1; }
+        .qa-question { font-size: 16px; font-weight: 500; color: var(--text); line-height: 1.5; margin-bottom: 8px; }
+        .qa-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .qa-tag { background: var(--tag-bg); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; font-size: 12px; color: var(--text2); font-family: var(--mono); }
+        .qa-tag.go { background: var(--go-blue-dim); border-color: rgba(0,173,216,0.3); color: var(--go-blue); }
+        .diff-badge { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+        .diff-easy { background: rgba(63,185,80,0.15); color: #3fb950; border: 1px solid rgba(63,185,80,0.25); }
+        .diff-medium { background: rgba(227,179,65,0.15); color: var(--warn); border: 1px solid rgba(227,179,65,0.25); }
+        .diff-hard { background: rgba(248,81,73,0.15); color: var(--danger); border: 1px solid rgba(248,81,73,0.25); }
+        .qa-toggle { flex-shrink: 0; margin-left: 8px; display: flex; flex-direction: column; gap: 4px; }
+        .chevron { width: 20px; height: 20px; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--text3); transition: transform 0.25s, background 0.2s; background: var(--bg3); }
+        .qa-card.open .chevron { transform: rotate(180deg); background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+        .qa-actions { display: flex; gap: 4px; }
+        .action-btn { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg3); color: var(--text3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+        .action-btn:hover { border-color: var(--border2); color: var(--text); }
+        .action-btn.del:hover { border-color: var(--danger); color: var(--danger); background: rgba(248,81,73,0.1); }
+        .action-btn.edit:hover { border-color: var(--go-blue); color: var(--go-blue); background: var(--go-blue-dim); }
+        .qa-body { display: none; padding: 0 24px 24px 24px; border-top: 1px solid var(--border); }
+        .qa-card.open .qa-body { display: block; }
+        .answer-label { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; padding: 14px 0 12px; display: flex; align-items: center; gap: 6px; }
+        .answer-label::after { content: ''; flex: 1; height: 1px; background: var(--accent-dim2); }
+        .answer-text { font-size: 15px; color: var(--text2); line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+        .answer-text code { font-family: var(--mono); font-size: 13px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--accent); }
+        pre.code-block { background: var(--code-bg); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); padding: 16px 20px; margin: 14px 0; font-family: var(--mono); font-size: 13px; color: #c9d1d9; overflow-x: auto; line-height: 1.7; white-space: pre; }
+        .empty-state { text-align: center; padding: 80px 20px; color: var(--text3); }
+        .empty-state .gopher { font-size: 56px; margin-bottom: 16px; opacity: 0.4; }
+        .empty-state h3 { font-size: 18px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+        .empty-state p { font-size: 14px; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(4px); }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 16px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.6); animation: modalIn 0.25s ease; }
+        @keyframes modalIn { from { transform: translateY(20px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+        .modal-header { padding: 24px 28px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-size: 18px; font-weight: 600; color: var(--text); }
+        .modal-close { width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg3); color: var(--text3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+        .modal-close:hover { border-color: var(--danger); color: var(--danger); }
+        .modal-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-label { font-size: 13px; font-weight: 500; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+        .form-label .req { color: var(--danger); font-size: 11px; }
+        .form-input, .form-select, .form-textarea { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 14px; padding: 10px 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+        .form-textarea { resize: vertical; min-height: 180px; line-height: 1.6; }
+        .form-select option { background: var(--bg2); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .hint { font-size: 12px; color: var(--text3); margin-top: -4px; font-family: var(--mono); }
+        .modal-footer { padding: 20px 28px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+        .btn { padding: 9px 20px; border-radius: var(--radius-sm); font-family: var(--font); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); transition: all 0.15s; }
+        .btn-ghost { background: transparent; color: var(--text2); }
+        .btn-ghost:hover { background: var(--bg3); color: var(--text); }
+        .btn-primary { background: var(--accent); color: #0d1117; border-color: var(--accent); font-weight: 600; }
+        .btn-primary:hover { background: var(--accent2); }
+        .progress-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; gap: 24px; }
+        .prog-stat { text-align: center; }
+        .prog-stat .num { font-size: 28px; font-weight: 700; font-family: var(--mono); color: var(--accent); line-height: 1; }
+        .prog-stat .label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+        .prog-bar-wrap { flex: 1; }
+        .prog-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+        .prog-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+        .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--go-blue)); border-radius: 3px; transition: width 0.5s ease; }
+        .prog-divider { width: 1px; height: 48px; background: var(--border); }
+        .no-results { text-align: center; padding: 40px; color: var(--text3); font-size: 14px; }
+        .toast { position: fixed; bottom: 28px; right: 28px; background: var(--bg2); border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 12px 20px; font-size: 14px; color: var(--accent); z-index: 9999; transform: translateY(60px); opacity: 0; transition: all 0.3s ease; font-family: var(--mono); }
+        .toast.show { transform: none; opacity: 1; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+        @media (max-width: 768px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+            .form-row { grid-template-columns: 1fr; }
+            .progress-wrap { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a class="logo" href="#">
+            <div class="logo-gopher">Go</div>
+            <span>Go</span>Interview
+        </a>
+        <div class="header-actions">
+            <div class="stats-pill"><b id="total-count">0</b> questions</div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="progress-wrap">
+        <div class="prog-stat"><div class="num" id="prog-total">0</div><div class="label">Total</div></div>
+        <div class="prog-divider"></div>
+        <div class="prog-stat"><div class="num" id="prog-easy" style="color:#3fb950">0</div><div class="label">Easy</div></div>
+        <div class="prog-divider"></div>
+        <div class="prog-stat"><div class="num" id="prog-med" style="color:var(--warn)">0</div><div class="label">Medium</div></div>
+        <div class="prog-divider"></div>
+        <div class="prog-stat"><div class="num" id="prog-hard" style="color:var(--danger)">0</div><div class="label">Hard</div></div>
+        <div class="prog-divider"></div>
+        <div class="prog-bar-wrap">
+            <div class="prog-bar-label"><span>Difficulty spread</span><span id="prog-pct">0%</span></div>
+            <div class="prog-bar"><div class="prog-bar-fill" id="bar-fill" style="width:0%"></div></div>
+        </div>
+    </div>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <div class="sidebar-header"><span class="sidebar-title">Categories</span></div>
+                <div class="search-wrap">
+                    <input type="text" class="search-input" placeholder="Search questions..." id="search-input" />
+                </div>
+                <div class="category-list" id="cat-list">
+                    <div class="cat-item active" data-cat="all">All Questions<span class="cat-count" id="cat-all-count">0</span></div>
+                </div>
+                <button class="add-btn" onclick="openModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Question
+                </button>
+            </div>
+        </aside>
+
+        <div>
+            <div class="qa-list" id="qa-list">
+                <div class="empty-state" id="empty-state" style="display:none">
+                    <div class="gopher">🐹</div>
+                    <h3>No questions yet</h3>
+                    <p>Add your first Go interview question to get started</p>
+                </div>
+            </div>
+            <div class="no-results" id="no-results" style="display:none">No questions match your search.</div>
+        </div>
+    </div>
+</main>
+
+<div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modal-title">Add Question</h2>
+            <button class="modal-close" onclick="closeModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Question <span class="req">required</span></label>
+                <input type="text" class="form-input" id="inp-question" placeholder="e.g. What is a Goroutine?" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Answer / Explanation <span class="req">required</span></label>
+                <textarea class="form-textarea" id="inp-answer" placeholder="Write your full explanation here. Use backticks for `inline code`. Wrap code in triple backticks for code blocks!"></textarea>
+                <p class="hint">Tip: Wrap code in triple backticks ``` for a styled code block</p>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" id="inp-category">
+                        <option value="General">General</option>
+                        <option value="Concurrency">Concurrency</option>
+                        <option value="Memory">Memory</option>
+                        <option value="Interfaces">Interfaces</option>
+                        <option value="Goroutines">Goroutines</option>
+                        <option value="Channels">Channels</option>
+                        <option value="Error Handling">Error Handling</option>
+                        <option value="Packages">Packages</option>
+                        <option value="Testing">Testing</option>
+                        <option value="Performance">Performance</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Difficulty</label>
+                    <select class="form-select" id="inp-difficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tags (optional)</label>
+                <input type="text" class="form-input" id="inp-tags" placeholder="e.g. goroutine, sync, mutex (comma separated)" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveQuestion()">Save Question</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ✅ FIX 1: All state variables declared at the top
+let editId = null;
+let activeCategory = 'all';
+let searchTerm = '';
+
+// ✅ FIX 2: Default data as a plain const array (NOT inside JSON.parse)
+const defaultQuestions = [
+    { id:"1",  question:"What is Golang?",                   category:"General",       difficulty:"easy",   tags:["basic"],          answer:"Technical:\nGo is a statically typed, compiled programming language developed by Google in 2009. It is designed for simplicity, efficiency, and strong support for concurrent programming.\n\nKey features:\n- Compiled to native machine code (very fast)\n- Garbage collected (automatic memory management)\n- Built-in concurrency via goroutines and channels\n- Simple syntax with a small set of keywords\n- Strong standard library\n\n10-year-old explanation:\nGo is like a super-fast robot that helps you build apps quickly. Google made it so coding is easy and programs run really fast." },
+    { id:"2",  question:"Why is Golang fast?",                category:"General",       difficulty:"easy",   tags:["performance"],    answer:"Technical:\nGo is fast for several reasons:\n1. It compiles directly to native machine code (no VM or interpreter)\n2. Efficient memory management with a low-latency garbage collector\n3. Simple runtime with minimal overhead\n4. Goroutines are cheap compared to OS threads\n5. Inlining and other compiler optimizations\n\n10-year-old explanation:\nGo prepares all instructions before running so the computer does not have to figure things out while working — like reading a recipe once and then cooking from memory." },
+    { id:"3",  question:"What is a variable?",                category:"General",       difficulty:"easy",   tags:["basic"],          answer:"Technical:\nA variable is a named storage location in memory that holds a value.\n\nDeclaration ways:\n```\n// Method 1: var keyword\nvar name string = \"Gopher\"\n\n// Method 2: short declaration (inside functions only)\nage := 25\n\n// Method 3: zero value\nvar count int  // defaults to 0\n```\n\n10-year-old explanation:\nA variable is like a labeled box where you store things. The label is the name, and what's inside is the value." },
+    { id:"4",  question:"What is a constant?",                category:"General",       difficulty:"easy",   tags:["basic"],          answer:"Technical:\nA constant is a value that cannot be changed after it is set at compile time.\n\n```\nconst Pi = 3.14159\nconst AppName = \"GoApp\"\n\nconst (\n    StatusOK    = 200\n    StatusError = 500\n)\n```\n\n10-year-old explanation:\nA constant is like a permanent price tag that never changes — once it says Rs.50, it will always say Rs.50." },
+    { id:"5",  question:"What is a function?",                category:"General",       difficulty:"easy",   tags:["basic"],          answer:"Technical:\nA function is a reusable block of code. Go functions can return multiple values.\n\n```\n// Basic function\nfunc greet(name string) string {\n    return \"Hello, \" + name\n}\n\n// Multiple return values\nfunc divide(a, b float64) (float64, error) {\n    if b == 0 {\n        return 0, fmt.Errorf(\"cannot divide by zero\")\n    }\n    return a / b, nil\n}\n```\n\n10-year-old explanation:\nA function is like a machine — you put something in, it does work, and gives you something back." },
+    { id:"6",  question:"What is static typing?",             category:"General",       difficulty:"medium", tags:["type"],           answer:"Technical:\nIn static typing, the type of every variable is known at compile time.\n\n```\nvar age int = 25\nage = \"hello\"  // compile error: cannot use string as int\n```\n\nBenefits:\n- Bugs caught at compile time\n- Better performance\n- Better IDE support\n\n10-year-old explanation:\nGo checks your work before you submit it — like a teacher who checks your answer sheet before you hand it in." },
+    { id:"7",  question:"What is zero value?",                category:"General",       difficulty:"easy",   tags:["basic"],          answer:"Technical:\nEvery variable is automatically given a default zero value when declared without initialization.\n\n```\nvar i int       // 0\nvar f float64   // 0.0\nvar b bool      // false\nvar s string    // \"\" (empty string)\nvar p *int      // nil\nvar sl []int    // nil\nvar m map[string]int // nil\n```\n\n10-year-old explanation:\nIf you make a box but put nothing inside, Go automatically fills it with a default — like an empty glass has 0 ml of water." },
+    { id:"8",  question:"Why is Go popular?",                 category:"General",       difficulty:"easy",   tags:["career"],         answer:"Technical:\nGo has become popular because:\n1. Simple, clean syntax\n2. Built-in concurrency (goroutines + channels)\n3. Fast compilation and execution\n4. Strong standard library\n5. Single binary deployment\n6. Great for microservices, cloud, and DevOps tools\n7. Used by Google, Uber, Docker, Kubernetes\n\n10-year-old explanation:\nGo is popular because it is easy to write, super fast, and helps build the big websites and apps that millions of people use every day." },
+    { id:"9",  question:"What is concurrency?",               category:"Concurrency",   difficulty:"easy",   tags:["goroutine"],      answer:"Technical:\nConcurrency is the ability to handle multiple tasks in progress at the same time, but not necessarily executing simultaneously.\n\n```\ngo doTask1()  // starts concurrently\ngo doTask2()  // starts concurrently\n```\n\n10-year-old explanation:\nConcurrency is like doing homework while listening to music — you are managing both tasks, switching between them." },
+    { id:"10", question:"Concurrency vs Parallelism?",        category:"Concurrency",   difficulty:"medium", tags:["concept"],        answer:"Technical:\nConcurrency: Dealing with multiple tasks at once (about structure/design).\nParallelism: Actually executing multiple tasks simultaneously on multiple CPU cores.\n\nRob Pike: \"Concurrency is about dealing with lots of things at once. Parallelism is about doing lots of things at once.\"\n\n10-year-old explanation:\nConcurrency = one chef managing many dishes. Parallelism = many chefs each cooking one dish at exactly the same time." },
+    { id:"11", question:"What is a race condition?",          category:"Concurrency",   difficulty:"medium", tags:["mutex"],          answer:"Technical:\nA race condition occurs when multiple goroutines access shared data simultaneously and at least one is writing.\n\n```\n// BAD: race condition\nvar counter int\ngo func() { counter++ }()\ngo func() { counter++ }()\n\n// GOOD: fix with Mutex\nvar mu sync.Mutex\nmu.Lock()\ncounter++\nmu.Unlock()\n```\n\nDetect with: go run -race main.go\n\n10-year-old explanation:\nTwo kids writing on the same notebook at the same time — the result is a mess." },
+    { id:"12", question:"What is WaitGroup?",                 category:"Concurrency",   difficulty:"medium", tags:["sync"],           answer:"Technical:\nsync.WaitGroup waits for a collection of goroutines to finish.\n\n```\nvar wg sync.WaitGroup\n\nfor i := 0; i < 3; i++ {\n    wg.Add(1)\n    go func(id int) {\n        defer wg.Done()\n        fmt.Printf(\"Worker %d done\\n\", id)\n    }(i)\n}\n\nwg.Wait()\nfmt.Println(\"All workers finished\")\n```\n\n10-year-old explanation:\nLike a teacher waiting for all students to finish their exam before collecting papers." },
+    { id:"13", question:"What is a Mutex?",                   category:"Concurrency",   difficulty:"medium", tags:["sync"],           answer:"Technical:\nA Mutex (Mutual Exclusion) ensures only one goroutine accesses a shared resource at a time.\n\n```\ntype SafeCounter struct {\n    mu    sync.Mutex\n    count int\n}\n\nfunc (c *SafeCounter) Increment() {\n    c.mu.Lock()\n    defer c.mu.Unlock()\n    c.count++\n}\n```\n\nTypes:\n- sync.Mutex: exclusive lock\n- sync.RWMutex: multiple readers OR one writer\n\n10-year-old explanation:\nA lock on a bathroom door — only one person inside at a time. Everyone else waits." },
+    { id:"14", question:"What is GOMAXPROCS?",                category:"Concurrency",   difficulty:"hard",   tags:["performance"],    answer:"Technical:\nGOMAXPROCS sets the maximum number of OS threads that can execute Go code simultaneously.\n\nDefault: number of available CPU cores.\n\n```\nimport \"runtime\"\n\nruntime.GOMAXPROCS(4)          // use 4 cores\nfmt.Println(runtime.NumCPU()) // total CPUs\n```\n\nOr via environment:\nGOMAXPROCS=4 go run main.go\n\n10-year-old explanation:\nLike telling a factory how many workers can work at the same time." },
+    { id:"15", question:"What is memory allocation?",         category:"Memory",        difficulty:"easy",   tags:["memory"],         answer:"Technical:\nMemory allocation reserves memory space for variables.\n\n1. Stack: Local variables. Fast, automatically managed.\n2. Heap: Variables that outlive the function. Managed by GC.\n\nGo uses escape analysis:\n```\nfunc newInt() *int {\n    x := 42\n    return &x  // x escapes to heap\n}\n```\n\n10-year-old explanation:\nMemory is like shelf space — you need to reserve space before you can put anything there." },
+    { id:"16", question:"Stack vs Heap in Go?",               category:"Memory",        difficulty:"medium", tags:["memory"],         answer:"Technical:\nStack:\n- Stores local variables and function call info\n- Very fast allocation (just move pointer)\n- Cleaned automatically when function returns\n\nHeap:\n- Dynamic size, shared across goroutines\n- Slower (needs garbage collector to clean)\n- For variables that outlive the function\n\n```\nfunc stack() int  { x := 5; return x }   // x on stack\nfunc heap()  *int { x := 5; return &x }  // x on heap\n```\n\n10-year-old explanation:\nStack = small desk for current work. Heap = big shared storage room. Desk is faster but limited." },
+    { id:"17", question:"What is Garbage Collection?",        category:"Memory",        difficulty:"medium", tags:["memory"],         answer:"Technical:\nGarbage Collection (GC) automatically finds and frees heap memory that is no longer referenced.\n\nGo uses concurrent tri-color mark-and-sweep:\n1. Mark: find all live objects\n2. Sweep: free all unmarked objects\n\nRuns concurrently to minimize pauses.\nTune with GOGC (default 100 = GC runs when heap doubles).\n\n```\nruntime.GC()  // force GC (rarely needed)\n```\n\n10-year-old explanation:\nA robot that cleans up toys you no longer play with, so your room does not get full." },
+    { id:"18", question:"What is a Pointer?",                 category:"Memory",        difficulty:"medium", tags:["memory"],         answer:"Technical:\nA pointer stores the memory address of another variable.\n\n```\nx := 42\np := &x      // p = address of x\nfmt.Println(*p)  // 42 (dereference)\n\n*p = 100     // modifies x through pointer\nfmt.Println(x)   // 100\n```\n\nUse pointers to:\n- Modify a variable inside a function\n- Avoid copying large structs\n- Represent nil as meaningful\n\n10-year-old explanation:\nA pointer is like a home address — instead of carrying the house, you carry a slip of paper with the address." },
+    { id:"19", question:"What is an interface?",              category:"Interfaces",    difficulty:"easy",   tags:["oop"],            answer:"Technical:\nAn interface defines method signatures. Any type implementing all methods satisfies it implicitly.\n\n```\ntype Animal interface {\n    Sound() string\n    Move()  string\n}\n\ntype Dog struct{}\nfunc (d Dog) Sound() string { return \"Woof\" }\nfunc (d Dog) Move()  string { return \"Run\"  }\n\nvar a Animal = Dog{}\nfmt.Println(a.Sound()) // Woof\n```\n\n10-year-old explanation:\nAn interface is a job description — it says what something must be able to do." },
+    { id:"20", question:"Why are interfaces used?",           category:"Interfaces",    difficulty:"medium", tags:["oop"],            answer:"Technical:\nInterfaces provide:\n1. Abstraction: hide implementation details\n2. Polymorphism: code that works with any matching type\n3. Testability: easily mock dependencies\n4. Decoupling: reduce dependencies between packages\n\n```\ntype Writer interface {\n    Write(data []byte) (int, error)\n}\n\nfunc writeData(w Writer, data []byte) {\n    w.Write(data)  // works with file, network, buffer...\n}\n```\n\n10-year-old explanation:\nInterfaces are like universal chargers — one cable works with many different phones." },
+    { id:"21", question:"What is the empty interface?",       category:"Interfaces",    difficulty:"medium", tags:["interface{}"],    answer:"Technical:\ninterface{} (or any in Go 1.18+) has no method requirements — every type satisfies it.\n\n```\nvar x interface{}\nx = 42\nx = \"hello\"\nx = []int{1, 2, 3}\n\n// Type assertion\nval, ok := x.(string)\n\n// Type switch\nswitch v := x.(type) {\ncase int:    fmt.Println(\"int:\", v)\ncase string: fmt.Println(\"string:\", v)\n}\n```\n\n10-year-old explanation:\nEmpty interface is a universal box — you can put absolutely anything inside it." },
+    { id:"22", question:"What is type assertion?",            category:"Interfaces",    difficulty:"medium", tags:["casting"],        answer:"Technical:\nType assertion extracts the concrete value from an interface.\n\n```\nvar i interface{} = \"hello\"\n\n// Safe form (recommended)\ns, ok := i.(string)\nif ok {\n    fmt.Println(\"Got string:\", s)\n}\n\n// Type switch\nswitch v := i.(type) {\ncase string: fmt.Println(\"string:\", v)\ncase int:    fmt.Println(\"int:\", v)\ndefault:     fmt.Println(\"unknown\")\n}\n```\n\n10-year-old explanation:\nType assertion is like opening a mystery box and checking what is inside." },
+    { id:"23", question:"What is polymorphism in Go?",        category:"Interfaces",    difficulty:"medium", tags:["oop"],            answer:"Technical:\nGo achieves polymorphism through interfaces.\n\n```\ntype Shape interface { Area() float64 }\n\ntype Circle    struct { Radius float64 }\ntype Rectangle struct { Width, Height float64 }\n\nfunc (c Circle) Area() float64    { return 3.14 * c.Radius * c.Radius }\nfunc (r Rectangle) Area() float64 { return r.Width * r.Height }\n\nshapes := []Shape{Circle{5}, Rectangle{4, 3}}\nfor _, s := range shapes {\n    fmt.Println(s.Area())\n}\n```\n\n10-year-old explanation:\nTell a dog and a cat to make a sound — each does it in their own way." },
+    { id:"24", question:"What is a goroutine?",               category:"Goroutines",    difficulty:"easy",   tags:["thread"],         answer:"Technical:\nA goroutine is a lightweight, concurrently executing function managed by the Go runtime. NOT an OS thread — multiplexed onto OS threads by the Go scheduler.\n\n```\nfunc sayHello(name string) {\n    fmt.Println(\"Hello,\", name)\n}\n\ngo sayHello(\"World\")   // starts concurrently\ngo sayHello(\"Gopher\")  // starts concurrently\n```\n\nKey facts:\n- Initial stack: ~2KB (OS thread: ~1MB)\n- Millions can run simultaneously\n\n10-year-old explanation:\nA goroutine is a tiny worker that Go creates to do a task — you can have millions of them." },
+    { id:"25", question:"Why are goroutines fast?",           category:"Goroutines",    difficulty:"medium", tags:["performance"],    answer:"Technical:\nGoroutines are fast because:\n1. Tiny initial stack (~2KB vs ~1MB for OS threads)\n2. Stacks grow and shrink dynamically\n3. Context switching in user space (no kernel calls)\n4. Go scheduler handles millions on few OS threads\n\nComparison:\n- OS thread creation: microseconds, ~1-8 MB\n- Goroutine creation: nanoseconds, ~2-8 KB\n\n10-year-old explanation:\nGoroutines are tiny and cheap — like paper puppets instead of real actors. You can have millions!" },
+    { id:"26", question:"How to start a goroutine?",          category:"Goroutines",    difficulty:"easy",   tags:["syntax"],         answer:"Technical:\nUse the `go` keyword before a function call.\n\n```\n// Named function\nfunc printMsg(msg string) { fmt.Println(msg) }\ngo printMsg(\"hello\")\n\n// Anonymous function\ngo func() {\n    fmt.Println(\"anonymous goroutine\")\n}()\n\n// With WaitGroup\nvar wg sync.WaitGroup\nwg.Add(1)\ngo func() {\n    defer wg.Done()\n    fmt.Println(\"done\")\n}()\nwg.Wait()\n```\n\n10-year-old explanation:\nJust put `go` in front of the function — like saying 'Hey, you go do this job while I keep doing mine!'" },
+    { id:"27", question:"Goroutine vs OS Thread?",            category:"Goroutines",    difficulty:"medium", tags:["thread"],         answer:"Technical:\nOS Thread:\n- Managed by OS kernel\n- ~1MB stack, expensive context switching\n- Limited to thousands\n\nGoroutine:\n- Managed by Go runtime\n- ~2KB stack (grows dynamically)\n- Cheap context switching (user space)\n- Millions can run simultaneously\n- M:N scheduling model\n\n10-year-old explanation:\nOS threads are like full-time employees — expensive and limited. Goroutines are like volunteers — cheap and unlimited." },
+    { id:"28", question:"What is the Go scheduler?",          category:"Goroutines",    difficulty:"medium", tags:["runtime"],        answer:"Technical:\nGo uses M:N scheduling (GMP model):\n- G = Goroutine (the task)\n- M = Machine (OS thread)\n- P = Processor (execution context, holds run queue)\n\nHow it works:\n1. Each P has a local queue of runnable goroutines\n2. M picks goroutines from P's queue to run\n3. Work stealing: idle M steals from busy P\n4. Preemption after ~10ms\n\n10-year-old explanation:\nThe scheduler is a manager assigning cooking tasks (goroutines) to available chefs (OS threads) so everyone stays busy." },
+    { id:"29", question:"What is a channel?",                 category:"Channels",      difficulty:"easy",   tags:["communication"],  answer:"Technical:\nA channel is a typed conduit for sending and receiving values between goroutines.\n\n```\nch := make(chan int)\n\ngo func() { ch <- 42 }()  // send\n\nval := <-ch               // receive\nfmt.Println(val)           // 42\n\nclose(ch)\nfor v := range ch { fmt.Println(v) }\n```\n\nGo philosophy: \"Do not communicate by sharing memory; share memory by communicating.\"\n\n10-year-old explanation:\nA channel is like a pipe — one goroutine puts a message in, another picks it up from the other end." },
+    { id:"30", question:"What is a buffered channel?",        category:"Channels",      difficulty:"medium", tags:["buffer"],         answer:"Technical:\nA buffered channel has a capacity. Sending blocks only when full. Receiving blocks only when empty.\n\n```\nch := make(chan int, 3)\n\nch <- 1  // no block\nch <- 2  // no block\nch <- 3  // no block\n// ch <- 4  would BLOCK (full)\n\nfmt.Println(<-ch) // 1\nfmt.Println(<-ch) // 2\n```\n\nUse for:\n- Decoupling sender/receiver timing\n- Implementing semaphores\n- Rate limiting\n\n10-year-old explanation:\nA buffered channel is like a bucket — pour water until it is full, someone else empties it later." },
+    { id:"31", question:"What is an unbuffered channel?",     category:"Channels",      difficulty:"medium", tags:["buffer"],         answer:"Technical:\nAn unbuffered channel (capacity 0) requires both sender and receiver ready at the same time.\n\n```\nch := make(chan string)  // unbuffered\n\ngo func() {\n    ch <- \"ping\"  // blocks until receiver ready\n}()\n\nmsg := <-ch  // blocks until sender sends\nfmt.Println(msg) // ping\n```\n\nGuarantees: Send and receive happen at exactly the same moment — perfect synchronization.\n\n10-year-old explanation:\nUnbuffered channel is a direct hand-off — you can only pass the ball when someone is ready to catch it right now." },
+    { id:"32", question:"What is channel direction?",         category:"Channels",      difficulty:"hard",   tags:["advanced"],       answer:"Technical:\nChannel direction restricts channels to send-only or receive-only for type safety.\n\n```\n// Send-only\nfunc producer(ch chan<- int) {\n    ch <- 42   // OK\n    // <-ch    // compile error\n}\n\n// Receive-only\nfunc consumer(ch <-chan int) {\n    val := <-ch  // OK\n    // ch <- 1   // compile error\n    fmt.Println(val)\n}\n\nfunc main() {\n    ch := make(chan int)\n    go producer(ch)\n    consumer(ch)\n}\n```\n\n10-year-old explanation:\nChannel direction is like a one-way pipe — some only let things go in, others only let things come out." },
+    { id:"33", question:"What is a deadlock?",                category:"Channels",      difficulty:"medium", tags:["error"],          answer:"Technical:\nA deadlock occurs when all goroutines are blocked waiting for each other. Go runtime detects and panics.\n\n```\n// Deadlock: send to unbuffered with no receiver\nch := make(chan int)\nch <- 1  // fatal: all goroutines are asleep\n\n// Deadlock: circular wait\nch1 := make(chan int)\nch2 := make(chan int)\ngo func() { <-ch1; ch2 <- 1 }()\ngo func() { <-ch2; ch1 <- 1 }()  // circular!\n```\n\nFix: ensure every send has a receive, use select/default.\n\n10-year-old explanation:\nDeadlock is two people in a doorway each saying 'You go first!' — nobody moves forever." },
+    { id:"34", question:"What is error in Go?",               category:"Error Handling", difficulty:"easy",  tags:["error"],          answer:"Technical:\nerror is a built-in interface:\n```\ntype error interface {\n    Error() string\n}\n```\n\nFunctions return error as the last value:\n```\nfunc divide(a, b float64) (float64, error) {\n    if b == 0 {\n        return 0, errors.New(\"cannot divide by zero\")\n    }\n    return a / b, nil\n}\n\nresult, err := divide(10, 0)\nif err != nil {\n    fmt.Println(\"Error:\", err)\n}\n```\n\nnil error means success.\n\n10-year-old explanation:\nError is Go's way of saying something went wrong — like a report card that explains what problem occurred." },
+    { id:"35", question:"What is the error handling pattern?",category:"Error Handling", difficulty:"easy",  tags:["error"],          answer:"Technical:\nGo's pattern is to check errors explicitly after every operation.\n\n```\nresult, err := someOperation()\nif err != nil {\n    return fmt.Errorf(\"someOperation failed: %w\", err)\n}\n\n// Wrapping (Go 1.13+)\nreturn fmt.Errorf(\"context: %w\", err)\n\n// Unwrapping\nvar targetErr *MyError\nif errors.As(err, &targetErr) {\n    // handle specific type\n}\n\nif errors.Is(err, ErrNotFound) {\n    // handle specific value\n}\n```\n\n10-year-old explanation:\nGo asks you to check for mistakes after every step — like checking your work after each math problem." },
+    { id:"36", question:"How to create custom errors?",       category:"Error Handling", difficulty:"medium",tags:["error"],          answer:"Technical:\nCreate custom errors by implementing the error interface.\n\n```\n// Simple\nerr := errors.New(\"something went wrong\")\nerr := fmt.Errorf(\"user %d not found\", userID)\n\n// Custom struct with extra fields\ntype ValidationError struct {\n    Field   string\n    Message string\n}\n\nfunc (e *ValidationError) Error() string {\n    return fmt.Sprintf(\"validation failed on %s: %s\",\n        e.Field, e.Message)\n}\n\nfunc validate(age int) error {\n    if age < 0 {\n        return &ValidationError{\n            Field:   \"age\",\n            Message: \"must be positive\",\n        }\n    }\n    return nil\n}\n```\n\n10-year-old explanation:\nCustom errors are personalized warning messages — 'the age field must be positive' instead of a generic 'error'." },
+    { id:"37", question:"What is panic?",                     category:"Error Handling", difficulty:"medium",tags:["panic"],          answer:"Technical:\npanic stops normal execution and begins unwinding the stack, running deferred functions.\n\n```\npanic(\"something terrible happened\")\n\n// Automatic panics:\n// - nil pointer dereference\n// - array index out of bounds\n// - type assertion failure (no ok)\n// - integer division by zero\n```\n\nWhen to use panic:\n- Truly unrecoverable situations\n- Programming bugs (not user errors)\n- During package initialization\n\n10-year-old explanation:\npanic is like a fire alarm — everything stops and people run for the exit (deferred functions run)." },
+    { id:"38", question:"What is recover?",                   category:"Error Handling", difficulty:"hard",  tags:["panic"],          answer:"Technical:\nrecover stops a panic and returns the value passed to panic. Only works inside a deferred function.\n\n```\nfunc safeDiv(a, b int) (result int, err error) {\n    defer func() {\n        if r := recover(); r != nil {\n            err = fmt.Errorf(\"recovered: %v\", r)\n        }\n    }()\n    return a / b, nil  // panics if b == 0\n}\n\nresult, err := safeDiv(10, 0)\nif err != nil {\n    fmt.Println(err) // recovered: integer divide by zero\n}\n```\n\n10-year-old explanation:\nrecover is a safety net — if you fall (panic), the net catches you and you can continue safely." },
+    { id:"39", question:"What is a package?",                 category:"Packages",      difficulty:"easy",   tags:["package"],        answer:"Technical:\nA package is a directory of .go files compiled together. Controls visibility via naming convention.\n\n```\npackage math\n\n// Exported (uppercase = public)\nfunc Add(a, b int) int { return a + b }\n\n// Unexported (lowercase = private)\nfunc helper() {}\n\n// Usage\nimport \"yourmodule/math\"\nresult := math.Add(3, 4)\n```\n\nSpecial packages:\n- main: entry point of executable\n- Packages with init(): setup before main\n\n10-year-old explanation:\nA package is like a toolbox — it groups related tools together. Math toolbox has Add, Subtract etc." },
+    { id:"40", question:"What is the standard library?",      category:"Packages",      difficulty:"easy",   tags:["library"],        answer:"Technical:\nGo's standard library is a rich set of built-in packages — no download needed.\n\nKey packages:\n```\nfmt          - formatted I/O\nos           - OS operations, files\nio           - I/O interfaces\nnet/http     - HTTP client and server\nencoding/json - JSON marshal/unmarshal\nsync         - Mutex, WaitGroup\ncontext      - cancellation, timeouts\nstrings      - string manipulation\nstrconv      - string/number conversions\ntime         - time and duration\ntesting      - unit testing\nmath         - math functions\n```\n\n10-year-old explanation:\nThe standard library is like tools that come with your school bag — pencil, eraser, ruler — all ready to use." },
+    { id:"41", question:"What is the init function?",         category:"Packages",      difficulty:"medium", tags:["init"],           answer:"Technical:\ninit() runs automatically before main(). Each file can have multiple init() functions.\n\n```\nvar config map[string]string\n\nfunc init() {\n    config = loadConfig()\n    fmt.Println(\"init called\")\n}\n\nfunc main() {\n    fmt.Println(\"main called\")\n}\n// Output:\n// init called\n// main called\n```\n\nOrder: package variables → init() → main()\n\nUse for: DB connections, config loading, plugin registration.\n\n10-year-old explanation:\ninit() is like setting up your desk before class — sharpening pencils, opening books — before the lesson (main) begins." },
+    { id:"42", question:"What are Go modules?",               category:"Packages",      difficulty:"medium", tags:["mod"],            answer:"Technical:\nGo modules are the official dependency management system (Go 1.11+).\n\n```\n# Initialize\ngo mod init github.com/yourname/myapp\n\n# go.mod file\nmodule github.com/yourname/myapp\ngo 1.21\nrequire (\n    github.com/gin-gonic/gin v1.9.1\n)\n\n# Add a dependency\ngo get github.com/gin-gonic/gin\n\n# Remove unused\ngo mod tidy\n```\n\nFiles:\n- go.mod: module name, Go version, dependencies\n- go.sum: cryptographic hashes for security\n\n10-year-old explanation:\nGo modules are like a shopping list — track exactly which tools and versions your project needs." },
+    { id:"43", question:"What is unit testing?",              category:"Testing",       difficulty:"easy",   tags:["testing"],        answer:"Technical:\nUnit testing verifies individual functions work correctly in isolation.\n\n```\n// calculator.go\nfunc Add(a, b int) int { return a + b }\n\n// calculator_test.go\nfunc TestAdd(t *testing.T) {\n    result := Add(2, 3)\n    if result != 5 {\n        t.Errorf(\"Add(2,3) = %d; want 5\", result)\n    }\n}\n\n// Run tests\ngo test ./...\ngo test -v ./...\ngo test -run TestAdd\n```\n\nConventions:\n- File ends with _test.go\n- Function starts with Test\n- Uses *testing.T\n\n10-year-old explanation:\nUnit testing is checking each answer one by one — verify each small part before trusting the whole thing." },
+    { id:"44", question:"What is the testing package?",       category:"Testing",       difficulty:"easy",   tags:["testing"],        answer:"Technical:\nThe testing package provides Go's built-in testing framework.\n\n```\nimport \"testing\"\n\n// Report failure, continue\nt.Errorf(\"got %d, want %d\", got, want)\n\n// Report failure, stop immediately\nt.Fatalf(\"setup failed: %v\", err)\n\n// Log (shown only on failure)\nt.Logf(\"processing item %d\", i)\n\n// Skip the test\nt.Skip(\"database not available\")\n\n// Run subtest\nt.Run(\"subtest name\", func(t *testing.T) {})\n\n// Run in parallel\nt.Parallel()\n```\n\n10-year-old explanation:\nThe testing package gives you tools to check answers — like a teacher's answer key and grading pen for your code." },
+    { id:"45", question:"What is benchmark testing?",         category:"Testing",       difficulty:"medium", tags:["performance"],    answer:"Technical:\nBenchmarks measure how fast a function runs.\n\n```\nfunc BenchmarkFib(b *testing.B) {\n    for i := 0; i < b.N; i++ {\n        Fib(20)  // b.N auto-adjusted by framework\n    }\n}\n\n// Run benchmark\ngo test -bench=. -benchmem\n\n// Output:\n// BenchmarkFib-8   30000   45123 ns/op   0 B/op   0 allocs/op\n```\n\n- b.N: iterations (auto-adjusted)\n- -benchmem: shows memory allocations\n- ns/op: nanoseconds per operation\n\n10-year-old explanation:\nBenchmark testing is timing how fast you solve a math problem — run it 1000 times, measure the average." },
+    { id:"46", question:"What is table-driven testing?",      category:"Testing",       difficulty:"medium", tags:["testing"],        answer:"Technical:\nTable-driven tests use a slice of test cases to test many inputs in one function.\n\n```\nfunc TestAdd(t *testing.T) {\n    tests := []struct {\n        name    string\n        a, b    int\n        want    int\n    }{\n        {\"positive\",  2,  3,  5},\n        {\"negative\", -1, -2, -3},\n        {\"zero\",      0,  0,  0},\n    }\n\n    for _, tc := range tests {\n        t.Run(tc.name, func(t *testing.T) {\n            got := Add(tc.a, tc.b)\n            if got != tc.want {\n                t.Errorf(\"Add(%d,%d) = %d; want %d\",\n                    tc.a, tc.b, got, tc.want)\n            }\n        })\n    }\n}\n```\n\n10-year-old explanation:\nAn answer key with many rows — check all answers at once using the same method." },
+    { id:"47", question:"How to improve Go performance?",     category:"Performance",   difficulty:"medium", tags:["optimization"],   answer:"Technical:\nKey techniques:\n1. Use goroutines for concurrent work\n2. Reduce allocations — reuse with sync.Pool\n3. Use buffered I/O (bufio package)\n4. Prefer slices over linked lists (cache locality)\n5. Avoid unnecessary interface boxing\n6. Profile first — never guess!\n\n```\nvar pool = sync.Pool{\n    New: func() interface{} {\n        return make([]byte, 1024)\n    },\n}\n\nbuf := pool.Get().([]byte)\ndefer pool.Put(buf)\n```\n\nGolden rule: Measure with pprof first, then optimize the actual bottleneck.\n\n10-year-old explanation:\nTo go faster: find where it is slow first (profile), then fix only that part. Do not guess — measure!" },
+    { id:"48", question:"What is profiling in Go?",           category:"Performance",   difficulty:"hard",   tags:["profiling"],      answer:"Technical:\nProfiling identifies performance bottlenecks.\n\n```\nimport (\n    _ \"net/http/pprof\"  // registers /debug/pprof\n    \"runtime/pprof\"\n)\n\n// CPU profile\nf, _ := os.Create(\"cpu.prof\")\npprof.StartCPUProfile(f)\ndefer pprof.StopCPUProfile()\n\n// Memory profile\npprof.WriteHeapProfile(f)\n\n// Analyze\ngo tool pprof cpu.prof\ngo tool pprof -http=:8080 cpu.prof  // visual\n```\n\nProfiles: CPU, Heap, Goroutine, Block, Mutex\n\n10-year-old explanation:\nProfiling puts a GPS tracker on your code — you see exactly where it spends the most time." },
+    { id:"49", question:"What is the context package?",       category:"Performance",   difficulty:"medium", tags:["context"],        answer:"Technical:\nThe context package carries deadlines, cancellation signals, and request-scoped values across goroutines.\n\n```\n// Timeout\nctx, cancel := context.WithTimeout(\n    context.Background(), 5*time.Second)\ndefer cancel()\n\n// Cancellation\nctx, cancel := context.WithCancel(context.Background())\ngo func() { time.Sleep(2*time.Second); cancel() }()\n\n// Check cancellation\nselect {\ncase <-ctx.Done():\n    fmt.Println(\"cancelled:\", ctx.Err())\ncase result := <-doWork():\n    fmt.Println(result)\n}\n```\n\nConvention: always first argument:\nfunc FetchUser(ctx context.Context, id int) (*User, error)\n\n10-year-old explanation:\nContext is a timer or kill switch — if the timer runs out or you press the switch, all workers stop immediately." },
+    { id:"50", question:"Why is Go good for microservices?",  category:"Performance",   difficulty:"medium", tags:["microservices"],  answer:"Technical:\nGo is excellent for microservices because:\n1. Fast startup (milliseconds) — great for containers\n2. Single binary deployment — tiny Docker images\n3. Low memory footprint\n4. Built-in HTTP server (net/http)\n5. Excellent concurrency for high-traffic services\n6. Fast build/deploy cycles\n7. Strong standard library (HTTP, JSON, TLS built-in)\n\n```\n// Simple microservice\nfunc main() {\n    http.HandleFunc(\"/health\", func(w http.ResponseWriter, r *http.Request) {\n        json.NewEncoder(w).Encode(\n            map[string]string{\"status\": \"ok\"})\n    })\n    http.ListenAndServe(\":8080\", nil)\n}\n```\n\nReal usage: Docker, Kubernetes, Uber, Netflix, Cloudflare.\n\n10-year-old explanation:\nGo is perfect for microservices — each service starts instantly, uses little memory, and handles many requests at once." }
+];
+
+// ✅ FIX 2: Correct localStorage read — JSON.parse(string) || fallbackArray
+let questions = JSON.parse(localStorage.getItem('go_qa') || 'null') || defaultQuestions;
+
+function save() {
+    localStorage.setItem('go_qa', JSON.stringify(questions));
+}
+
+function genId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function formatAnswer(text) {
+    const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    let result = escaped.replace(/```[\w]*\n?([\s\S]*?)```/g, (_, code) => {
+        return `<pre class="code-block">${code.trim()}</pre>`;
+    });
+
+    result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    result = result.split('\n').map(line => {
+        if (line.startsWith('<pre')) return line;
+        return `<span>${line}</span>`;
+    }).join('\n');
+
+    return result;
+}
+
+function getCategories() {
+    const cats = {};
+    questions.forEach(q => { cats[q.category] = (cats[q.category] || 0) + 1; });
+    return cats;
+}
+
+function updateSidebar() {
+    const cats = getCategories();
+    const catList = document.getElementById('cat-list');
+    const allItem = catList.querySelector('[data-cat="all"]');
+    catList.innerHTML = '';
+    catList.appendChild(allItem);
+    document.getElementById('cat-all-count').textContent = questions.length;
+
+    Object.entries(cats).sort().forEach(([name, count]) => {
+        const item = document.createElement('div');
+        item.className = 'cat-item' + (activeCategory === name ? ' active' : '');
+        item.dataset.cat = name;
+        item.innerHTML = `${name}<span class="cat-count">${count}</span>`;
+        item.onclick = () => filterByCategory(name);
+        catList.appendChild(item);
+    });
+
+    allItem.className = 'cat-item' + (activeCategory === 'all' ? ' active' : '');
+    allItem.onclick = () => filterByCategory('all');
+}
+
+function updateStats() {
+    const total = questions.length;
+    const easy  = questions.filter(q => q.difficulty === 'easy').length;
+    const med   = questions.filter(q => q.difficulty === 'medium').length;
+    const hard  = questions.filter(q => q.difficulty === 'hard').length;
+
+    document.getElementById('total-count').textContent = total;
+    document.getElementById('prog-total').textContent = total;
+    document.getElementById('prog-easy').textContent  = easy;
+    document.getElementById('prog-med').textContent   = med;
+    document.getElementById('prog-hard').textContent  = hard;
+
+    const pct = total > 0 ? Math.round((easy / total) * 100) : 0;
+    document.getElementById('prog-pct').textContent = pct + '% easy';
+    document.getElementById('bar-fill').style.width =
+        (total > 0 ? (easy/total)*40 + (med/total)*75 + (hard/total)*100 : 0) + '%';
+}
+
+function renderList() {
+    const list       = document.getElementById('qa-list');
+    const emptyState = document.getElementById('empty-state');
+    const noResults  = document.getElementById('no-results');
+
+    let filtered = questions;
+    if (activeCategory !== 'all') {
+        filtered = filtered.filter(q => q.category === activeCategory);
+    }
+    if (searchTerm) {
+        const s = searchTerm.toLowerCase();
+        filtered = filtered.filter(q =>
+            q.question.toLowerCase().includes(s) ||
+            q.answer.toLowerCase().includes(s) ||
+            (q.tags || []).some(t => t.toLowerCase().includes(s))
+        );
+    }
+
+    Array.from(list.querySelectorAll('.qa-card')).forEach(el => el.remove());
+    emptyState.style.display = questions.length === 0 ? 'block' : 'none';
+    noResults.style.display  = (questions.length > 0 && filtered.length === 0) ? 'block' : 'none';
+
+    filtered.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'qa-card';
+        card.id = 'card-' + q.id;
+
+        const tags       = (q.tags || []).map(t => `<span class="qa-tag">${t}</span>`).join('');
+        const diffClass  = 'diff-' + q.difficulty;
+        const diffLabel  = q.difficulty.charAt(0).toUpperCase() + q.difficulty.slice(1);
+        const globalIdx  = questions.findIndex(x => x.id === q.id) + 1;
+
+        card.innerHTML = `
+        <div class="qa-header" onclick="toggleCard('${q.id}', event)">
+            <div class="qa-num">${String(globalIdx).padStart(2,'0')}</div>
+            <div class="qa-header-content">
+                <div class="qa-question">${escapeHtml(q.question)}</div>
+                <div class="qa-meta">
+                    <span class="qa-tag go">${q.category}</span>
+                    <span class="diff-badge ${diffClass}">${diffLabel}</span>
+                    ${tags}
+                </div>
+            </div>
+            <div class="qa-toggle">
+                <div class="chevron">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="qa-actions">
+                    <button class="action-btn edit" title="Edit" onclick="editQuestion('${q.id}', event)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="action-btn del" title="Delete" onclick="deleteQuestion('${q.id}', event)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="qa-body">
+            <div class="answer-label">Answer</div>
+            <div class="answer-text">${formatAnswer(q.answer)}</div>
+        </div>`;
+        list.appendChild(card);
+    });
+
+    updateSidebar();
+    updateStats();
+}
+
+function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleCard(id, e) {
+    if (e.target.closest('.qa-actions')) return;
+    document.getElementById('card-' + id).classList.toggle('open');
+}
+
+function filterByCategory(cat) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.cat === cat);
+    });
+    renderList();
+}
+
+function openModal() {
+    editId = null;
+    document.getElementById('modal-title').textContent = 'Add Question';
+    document.getElementById('inp-question').value  = '';
+    document.getElementById('inp-answer').value    = '';
+    document.getElementById('inp-category').value  = 'General';
+    document.getElementById('inp-difficulty').value= 'medium';
+    document.getElementById('inp-tags').value      = '';
+    document.getElementById('modal').classList.add('open');
+    setTimeout(() => document.getElementById('inp-question').focus(), 100);
+}
+
+function editQuestion(id, e) {
+    e.stopPropagation();
+    const q = questions.find(x => x.id === id);
+    if (!q) return;
+    editId = id;
+    document.getElementById('modal-title').textContent = 'Edit Question';
+    document.getElementById('inp-question').value  = q.question;
+    document.getElementById('inp-answer').value    = q.answer;
+    document.getElementById('inp-category').value  = q.category;
+    document.getElementById('inp-difficulty').value= q.difficulty;
+    document.getElementById('inp-tags').value      = (q.tags || []).join(', ');
+    document.getElementById('modal').classList.add('open');
+}
+
+function deleteQuestion(id, e) {
+    e.stopPropagation();
+    if (!confirm('Delete this question?')) return;
+    questions = questions.filter(q => q.id !== id);
+    save();
+    renderList();
+    showToast('✓ Question deleted');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function saveQuestion() {
+    const question   = document.getElementById('inp-question').value.trim();
+    const answer     = document.getElementById('inp-answer').value.trim();
+    if (!question) { alert('Question is required.'); return; }
+    if (!answer)   { alert('Answer is required.');   return; }
+
+    const category   = document.getElementById('inp-category').value;
+    const difficulty = document.getElementById('inp-difficulty').value;
+    const tagsRaw    = document.getElementById('inp-tags').value;
+    const tags       = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+    if (editId) {
+        const idx = questions.findIndex(q => q.id === editId);
+        questions[idx] = { ...questions[idx], question, answer, category, difficulty, tags };
+        showToast('✓ Question updated');
+    } else {
+        questions.push({ id: genId(), question, answer, category, difficulty, tags, createdAt: Date.now() });
+        showToast('✓ Question added');
+    }
+
+    save();
+    closeModal();
+    renderList();
+}
+
+document.getElementById('search-input').addEventListener('input', e => {
+    searchTerm = e.target.value.trim();
+    renderList();
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        document.getElementById('search-input').focus();
+    }
+});
+
+renderList();
+</script>
+</body>
+</html>
